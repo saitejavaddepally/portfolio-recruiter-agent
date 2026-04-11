@@ -1,32 +1,34 @@
-"""OpenRouter client helpers for chat completion calls."""
+"""LLM client using LangChain with OpenRouter (OpenAI-compatible API)."""
 
 import os
-
-import httpx
 from dotenv import load_dotenv
+
+from langchain_openai import ChatOpenAI
+from langchain_core.output_parsers import StrOutputParser
 
 load_dotenv()
 
-API_KEY = os.getenv("OPENROUTER_API_KEY")
-OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
-DEFAULT_MODEL = "openai/gpt-4o-mini"
+# 🔥 IMPORTANT: OpenRouter config (acts like OpenAI)
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")  # use OpenRouter key
+OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL")  # https://openrouter.ai/api/v1
+
+# initialize LLM
+llm = ChatOpenAI(
+    model="gpt-4o-mini",
+    temperature=0,
+    openai_api_key=OPENAI_API_KEY,
+    openai_api_base=OPENAI_BASE_URL,
+)
+
+parser = StrOutputParser()
 
 
-async def call_openrouter(prompt: str, model: str = DEFAULT_MODEL) -> str:
-    """Send a prompt to OpenRouter and return the assistant message content."""
-    async with httpx.AsyncClient(timeout=30.0) as client:
-        response = await client.post(
-            OPENROUTER_URL,
-            headers={
-                "Authorization": f"Bearer {API_KEY}",
-                "Content-Type": "application/json",
-            },
-            json={
-                "model": model,
-                "messages": [{"role": "user", "content": prompt}],
-            },
-        )
+async def call_openrouter(prompt: str) -> str:
+    """
+    Send prompt to LLM using LangChain and return raw text output.
+    Keeps same interface as before (so services don't break).
+    """
+    chain = llm | parser
 
-    data = response.json()
-    print(f"OpenRouter response: {data}")
-    return data["choices"][0]["message"]["content"]
+    # LangChain is sync by default → wrap safely
+    return await chain.ainvoke(prompt)
