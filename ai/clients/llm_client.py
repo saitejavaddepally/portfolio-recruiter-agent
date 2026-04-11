@@ -28,4 +28,5 @@ async def call_openrouter(prompt: str, model: str = DEFAULT_MODEL) -> str:
         )
 
     data = response.json()
+    print(f"OpenRouter response: {data}")
     return data["choices"][0]["message"]["content"]

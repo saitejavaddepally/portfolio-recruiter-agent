@@ -15,6 +15,7 @@ def retry(max_retries: int = 3, delay_seconds: float = 1.0, default_return: Any 
                 try:
                     return await func(*args, **kwargs)
                 except Exception as exc:
+                    print(f"exc: {exc}")
                     print(f"[Retry {attempt + 1}] {exc}")
                     await asyncio.sleep(delay_seconds)
             return default_return

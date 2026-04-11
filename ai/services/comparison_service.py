@@ -18,7 +18,11 @@ Resume:
     return formatted
 
 
-@retry(max_retries=3, delay_seconds=1.0, default_return={"score": 5, "reason": "Failed after retries"})
+@retry(
+    max_retries=3,
+    delay_seconds=1.0,
+    default_return={"summary": "Comparison failed after retries.", "details": {}},
+)
 async def compare_candidates(job_description, candidates):
     """Generate a comparison summary and detailed dimensions for candidates."""
     formatted_candidates = _format_candidates(candidates)
@@ -50,4 +54,5 @@ Respond ONLY in JSON.
 """
 
     content = await call_openrouter(prompt)
+    print(f"LLM response: {content}")
     return safe_parse_json(content)
