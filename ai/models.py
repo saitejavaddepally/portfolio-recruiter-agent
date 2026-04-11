@@ -1,3 +1,5 @@
+"""Pydantic request/response schemas used by the API and service layers."""
+
 from pydantic import BaseModel
 from typing import List
 
@@ -22,3 +24,13 @@ class RankedCandidate(BaseModel):
 
 class RankResponse(BaseModel):
     ranked_candidates: List[RankedCandidate]
+
+
+class CompareRequest(BaseModel):
+    job_description: str
+    candidates: List[Candidate]
+
+
+class CompareResponse(BaseModel):
+    summary: str
+    details: dict
